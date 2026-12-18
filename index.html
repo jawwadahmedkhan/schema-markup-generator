@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schema Markup Generator — LocalBusiness, FAQ, Article JSON-LD</title>
+<meta name="description" content="Free schema markup generator. Build LocalBusiness, FAQPage, Article and BreadcrumbList JSON-LD with live preview and one-click copy.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#03040a;color:#e6edf3;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:34px 18px 60px}
+.badge{display:inline-block;border:1px solid #a3e635;color:#bef264;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:2px}
+h1{font-size:clamp(34px,6vw,58px);margin:16px 0 8px;line-height:1.05}
+h1 span{background:linear-gradient(90deg,#a3e635,#22d3ee,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#a8b3c7;font-size:18px;max-width:720px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 18px}
+.tab{background:#0b1120;border:1px solid #1e293b;color:#cbd5e1;padding:11px 18px;border-radius:999px;cursor:pointer;font-weight:700}
+.tab.active{border-color:#a3e635;color:#bef264;box-shadow:0 0 18px rgba(163,230,53,.25)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.panel{background:#0b1120;border:1px solid #1e293b;border-radius:18px;padding:22px}
+label{display:block;font-size:13px;font-weight:700;letter-spacing:.4px;color:#94a3b8;margin:14px 0 6px}
+input,textarea,select{width:100%;background:#05070d;border:1px solid #24304a;color:#e6edf3;border-radius:10px;padding:11px 12px;font-size:15px}
+input:focus,textarea:focus{outline:none;border-color:#a3e635}
+pre{background:#05070d;border:1px solid #24304a;border-radius:14px;padding:18px;overflow:auto;font-size:13.5px;line-height:1.55;color:#bef264;min-height:340px;white-space:pre-wrap;word-break:break-word}
+.btn{background:linear-gradient(90deg,#a3e635,#22d3ee);border:0;color:#04120a;font-weight:850;padding:13px 22px;border-radius:12px;cursor:pointer;font-size:15px}
+.btn2{background:#131a33;color:#e2e8f0;border:1px solid #24304a}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.note{color:#94a3b8;font-size:14px;margin-top:18px}
+footer{margin-top:44px;color:#64748b;text-align:center}
+a{color:#bef264}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="badge">FREE SEO TOOL</span>
+<h1>Schema Markup <span>Generator</span></h1>
+<p class="sub">Build valid JSON-LD structured data for LocalBusiness, FAQ, Article and Breadcrumbs — live preview, one-click copy, ready to paste into your page head.</p>
+
+<div class="tabs" id="tabs">
+<button class="tab active" data-type="local">📍 LocalBusiness</button>
+<button class="tab" data-type="faq">❓ FAQPage</button>
+<button class="tab" data-type="article">📰 Article</button>
+<button class="tab" data-type="breadcrumb">🧭 BreadcrumbList</button>
+</div>
+
+<div class="grid">
+<div class="panel" id="form"></div>
+<div class="panel">
+<label style="margin-top:0">YOUR JSON-LD</label>
+<pre id="out"></pre>
+<div class="row">
+<button class="btn" id="copy">📋 Copy schema</button>
+<button class="btn btn2" id="download">⬇ Download .json</button>
+<button class="btn btn2" id="validate">✓ Test in Rich Results</button>
+</div>
+<p class="note">Paste the copied code inside the <code>&lt;head&gt;</code> of the relevant page. Always validate before publishing.</p>
+</div>
+</div>
+
+<footer>Built by <a href="https://github.com/jawwadahmedkhan">Jawad Ahmed Khan</a> — SEO Specialist · Web Developer · AI Automation</footer>
+</div>
+
+<script>
+const F={
+local:[["name","Business name","Bright Smile Dental"],["type","Business type (e.g. Dentist, Plumber, Restaurant)","Dentist"],["url","Website URL","https://example.com"],["phone","Phone","+1-713-555-0100"],["street","Street address","1200 Main St"],["city","City","Houston"],["region","State / Region","TX"],["zip","Postal code","77002"],["country","Country code","US"],["lat","Latitude","29.7604"],["lng","Longitude","-95.3698"],["price","Price range ($, $$, $$$)","$$"],["hours","Opening hours (Mo-Fr 09:00-17:00)","Mo-Fr 09:00-17:00"]],
+faq:[["q1","Question 1","How much does teeth whitening cost?"],["a1","Answer 1","Teeth whitening starts from $199. The final price depends on your case."],["q2","Question 2","Do you accept insurance?"],["a2","Answer 2","Yes, we accept most major insurance plans."],["q3","Question 3 (optional)",""],["a3","Answer 3 (optional)",""]],
+article:[["headline","Headline","10 Local SEO Tips That Actually Work in 2026"],["desc","Description","Practical local SEO tactics to rank higher on Google Maps and search."],["author","Author name","Jawad Ahmed Khan"],["date","Date published (YYYY-MM-DD)","2026-12-18"],["image","Image URL","https://example.com/cover.jpg"],["publisher","Publisher / site name","NorthPin Local"]],
+breadcrumb:[["items","Items — one per line: Name | URL","Home | https://example.com\nServices | https://example.com/services\nLocal SEO | https://example.com/services/local-seo"]]
+};
+let type="local";
+const form=document.getElementById("form"),out=document.getElementById("out");
+function render(){
+ form.innerHTML=F[type].map(([k,l,v])=>`<label>${l}</label>`+(k==="items"||l.startsWith("Answer")?`<textarea id="f_${k}" rows="3">${v}</textarea>`:`<input id="f_${k}" value="${v}">`)).join("");
+ form.querySelectorAll("input,textarea").forEach(e=>e.addEventListener("input",build));
+ build();
+}
+const v=k=>{const e=document.getElementById("f_"+k);return e?e.value.trim():""};
+function build(){
+ let s={};
+ if(type==="local"){s={"@context":"https://schema.org","@type":v("type")||"LocalBusiness",name:v("name"),url:v("url"),telephone:v("phone"),priceRange:v("price"),
+  address:{"@type":"PostalAddress",streetAddress:v("street"),addressLocality:v("city"),addressRegion:v("region"),postalCode:v("zip"),addressCountry:v("country")},
+  geo:{"@type":"GeoCoordinates",latitude:parseFloat(v("lat"))||undefined,longitude:parseFloat(v("lng"))||undefined},
+  openingHours:v("hours")};}
+ if(type==="faq"){const qa=[1,2,3].filter(i=>v("q"+i)&&v("a"+i)).map(i=>({"@type":"Question",name:v("q"+i),acceptedAnswer:{"@type":"Answer",text:v("a"+i)}}));
+  s={"@context":"https://schema.org","@type":"FAQPage",mainEntity:qa};}
+ if(type==="article"){s={"@context":"https://schema.org","@type":"Article",headline:v("headline"),description:v("desc"),image:v("image"),
+  author:{"@type":"Person",name:v("author")},publisher:{"@type":"Organization",name:v("publisher")},datePublished:v("date")};}
+ if(type==="breadcrumb"){const items=v("items").split("\n").filter(Boolean).map((line,i)=>{const[n,u]=line.split("|").map(x=>x.trim());
+   return{"@type":"ListItem",position:i+1,name:n,item:u};});
+  s={"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:items};}
+ out.textContent='<script type="application/ld+json">\n'+JSON.stringify(s,null,2)+'\n<\/script>';
+}
+document.getElementById("tabs").addEventListener("click",e=>{
+ if(!e.target.dataset.type)return;type=e.target.dataset.type;
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===e.target));render();
+});
+document.getElementById("copy").onclick=async e=>{await navigator.clipboard.writeText(out.textContent);e.target.textContent="✅ Copied!";setTimeout(()=>e.target.textContent="📋 Copy schema",1600);};
+document.getElementById("download").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out.textContent],{type:"application/json"}));a.download="schema-"+type+".json";a.click();};
+document.getElementById("validate").onclick=()=>window.open("https://search.google.com/test/rich-results","_blank");
+render();
+</script>
+</body>
+</html>
